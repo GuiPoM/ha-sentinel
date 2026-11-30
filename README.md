@@ -8,37 +8,7 @@
 
 ![Sentinel](icon.png)
 
-> ## ✅ Sentinel 1.0.0 — stable
->
-> Sentinel 1.0.0 is the first stable 1.x release. It requires **Home Assistant
-> 2026.8.0 or newer**. Home Assistant 2026.7 and older are not supported; stay
-> on Sentinel 0.7.4 if you cannot upgrade Home Assistant.
->
-> **Before upgrading:** detailed names and raw error messages are disabled by
-> default, automatically generated entity IDs may be renamed, and the dashboard
-> cards are now bundled. Review the privacy warning and card migration notes
-> below. Update automations that refer to renamed entity IDs.
-
 Sentinel watches integrations and physical devices in real time without polling. On Home Assistant OS or Supervised, the Apps provider polls Supervisor at a configurable interval. No YAML or manual entity setup is required.
-
-> ## ⚠️ PRIVACY WARNING — HOME ASSISTANT DATA IS EXPOSED AS PROVIDED
->
-> Sentinel keeps detailed integration names and raw setup-error messages **disabled by default**. Home Assistant Core provides these values without anonymizing them; they may contain email addresses, names, account identifiers, hostnames, or other confidential information.
->
-> Sentinel does not generate or anonymize this information. If **Expose detailed names and error messages** is enabled, these values may appear in entity names, attributes, events, Recorder, and external integrations. Enable it only if you explicitly accept this exposure. Rename your Home Assistant config entries or leave the option disabled if you do not want these values published.
->
-> On upgrade with details disabled, existing automatically generated entity IDs are replaced with neutral identifiers. Update automations that reference those IDs. User-customized names and IDs are preserved: review them yourself if they contain personal information. Previously recorded history and events are not erased by disabling this option.
-
-> ## ⚠️ Home Assistant version requirement
->
-> Sentinel 0.8.0 and newer require Home Assistant 2026.8.0 or newer. Version
-> 0.8.0 moved to Home Assistant's single-config-entry device
-> registry API; the deprecated multi-entry device API is no longer supported.
->
-> If you run Home Assistant 2026.7 or older, use Sentinel **0.7.4** and do not
-> upgrade to 1.0.0.
-
----
 
 ## What it does
 
@@ -66,36 +36,34 @@ Sentinel watches integrations and physical devices in real time without polling.
 
 ---
 
+> ## ⚠️ PRIVACY WARNING — HOME ASSISTANT DATA IS EXPOSED AS PROVIDED
+>
+> Sentinel keeps detailed integration names and raw setup-error messages **disabled by default**. Home Assistant Core provides these values without anonymizing them; they may contain email addresses, names, account identifiers, hostnames, or other confidential information.
+>
+> Sentinel does not generate or anonymize this information. If **Expose detailed names and error messages** is enabled, these values may appear in entity names, attributes, events, Recorder, and external integrations. Enable it only if you explicitly accept this exposure. Rename your Home Assistant config entries or leave the option disabled if you do not want these values published.
+>
+> On upgrade with details disabled, existing automatically generated entity IDs are replaced with neutral identifiers. Update automations that reference those IDs. User-customized names and IDs are preserved: review them yourself if they contain personal information. Previously recorded history and events are not erased by disabling this option.
+
+> ## ✅ Sentinel 1.0.0 — stable
+>
+> Sentinel 1.0.0 is the first stable 1.x release and Sentinel's first stable
+> release for the Home Assistant Marketplace. Sentinel 0.8.0 and newer require
+> **Home Assistant 2026.8.0 or newer**.
+>
+> Home Assistant 2026.7 and older are not supported; stay on Sentinel **0.7.4**.
+
+---
+
 ## Installation
 
-> **Home Assistant 2026.11 or newer:** Sentinel is not yet in the default Marketplace catalog. Use the button below to add the repository.
->
-> **Home Assistant 2026.8 through 2026.10:** Sentinel is not in the default HACS catalog. Use the HACS button below to add the custom repository.
->
-> **Home Assistant 2026.7 or older:** use Sentinel **0.7.4**. Sentinel 1.0.0 requires Home Assistant 2026.8.0 or newer.
+Use the single button below. On Home Assistant 2026.11 or newer it opens the built-in Marketplace; on Home Assistant 2026.8–2026.10 its compatibility redirect opens HACS. If prompted, add the Sentinel repository.
 
 <!-- ha-marketplace:exclude-start -->
-### Home Assistant 2026.11+
+### Install Sentinel
 
 [![Open Sentinel in the Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=GuiPoM&repository=ha-sentinel&category=integration)
 
-### Home Assistant 2026.8–2026.10
-
-[![Open Sentinel in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=GuiPoM&repository=ha-sentinel&category=integration)
-
-After installation, add Sentinel from **Settings → Devices & Services → Add Integration**.
-
-<details>
-<summary>Install via HACS (Home Assistant 2026.8–2026.10)</summary>
-
-1. In HACS, go to **Integrations → Custom repositories**.
-2. Add `https://github.com/GuiPoM/ha-sentinel` and select **Integration**.
-3. Install Sentinel.
-4. Restart Home Assistant.
-5. Go to **Settings → Devices & Services → Add Integration** and search for **Sentinel**.
-6. Sentinel starts immediately with sensible defaults — no configuration required.
-
-</details>
+After Marketplace installation, follow the setup flow. With HACS on Home Assistant 2026.8–2026.10, install Sentinel, restart Home Assistant, then add it from **Settings → Devices & Services → Add Integration**.
 
 <details>
 <summary>Manual installation</summary>
