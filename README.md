@@ -8,18 +8,18 @@
 
 ![Sentinel](icon.png)
 
-> ## 🧪 Sentinel 1.0.0 beta 2
+> ## ✅ Sentinel 1.0.0 — stable
 >
-> This is a **prerelease**, intended for testing before Sentinel 1.0.0. It requires
-> **Home Assistant 2026.8.0 or newer**. Enable beta releases in HACS/Marketplace
-> to select `v1.0.0b2`; otherwise, remain on the latest stable release.
+> Sentinel 1.0.0 is the first stable 1.x release. It requires **Home Assistant
+> 2026.8.0 or newer**. Home Assistant 2026.7 and older are not supported; stay
+> on Sentinel 0.7.4 if you cannot upgrade Home Assistant.
 >
-> **Upgrade changes:** detailed names and raw errors are disabled by default,
-> automatically generated entity IDs may be renamed, and the three dashboard
-> cards are now included. Review the privacy warning and the standalone-card
-> migration instructions below before upgrading.
+> **Before upgrading:** detailed names and raw error messages are disabled by
+> default, automatically generated entity IDs may be renamed, and the dashboard
+> cards are now bundled. Review the privacy warning and card migration notes
+> below. Update automations that refer to renamed entity IDs.
 
-Sentinel watches your integrations, physical devices and applications (add-ons) in real time. No polling. No YAML. No manual entity wrangling. When something goes wrong, you know immediately.
+Sentinel watches integrations and physical devices in real time without polling. On Home Assistant OS or Supervised, the Apps provider polls Supervisor at a configurable interval. No YAML or manual entity setup is required.
 
 > ## ⚠️ PRIVACY WARNING — HOME ASSISTANT DATA IS EXPOSED AS PROVIDED
 >
@@ -29,13 +29,14 @@ Sentinel watches your integrations, physical devices and applications (add-ons) 
 >
 > On upgrade with details disabled, existing automatically generated entity IDs are replaced with neutral identifiers. Update automations that reference those IDs. User-customized names and IDs are preserved: review them yourself if they contain personal information. Previously recorded history and events are not erased by disabling this option.
 
-> ## ⚠️ IMPORTANT: VERSION 0.8.0 BREAKING CHANGE
+> ## ⚠️ Home Assistant version requirement
 >
-> **Sentinel 0.8.0 requires Home Assistant 2026.8.0 or newer.**
+> Sentinel 0.8.0 and newer require Home Assistant 2026.8.0 or newer. Version
+> 0.8.0 moved to Home Assistant's single-config-entry device
+> registry API; the deprecated multi-entry device API is no longer supported.
 >
-> Do **not** install or update to Sentinel 0.8.0 until Home Assistant has been updated to 2026.8.0 or newer. Sentinel 0.8.0 uses Home Assistant's new single-config-entry device registry API and no longer supports the deprecated multi-entry API.
->
-> If you are running Home Assistant 2026.7 or older, stay on **Sentinel 0.7.4**.
+> If you run Home Assistant 2026.7 or older, use Sentinel **0.7.4** and do not
+> upgrade to 1.0.0.
 
 ---
 
@@ -54,13 +55,13 @@ Sentinel watches your integrations, physical devices and applications (add-ons) 
 
 - **Real-time integration monitoring** — listens to HA's internal dispatcher, zero polling
 - **Physical device monitoring** — detects unavailable entities (Hue, Z-Wave, Zigbee, Matter...)
-- **Application (add-on) monitoring** — queries the Supervisor API directly (real-time, no cache) for crashed or errored applications (HA OS only)
+- **Apps monitoring** — polls the Supervisor for current app states on Home Assistant OS or Supervised installations
 - **Smart noise reduction** — if an integration fails, its devices are suppressed to avoid alert storms
 - **Severity levels** — `error` (setup_error, migration_error) vs `warning` (setup_retry)
 - **Grace period** — configurable delay before flagging a problem, avoids false positives on startup
 - **Failure history** — `failure_count` tracks how many times each item has broken
 - **Event bus** — fires `sentinel_item_changed` for use in automations
-- **Reload action** — `sentinel.reload` to restart a broken integration or application (add-on)
+- **Admin-only reload action** — `sentinel.reload_item` to reload an integration or restart an application
 - **Three providers** — integrations, devices, applications (add-ons)
 
 ---
@@ -71,7 +72,7 @@ Sentinel watches your integrations, physical devices and applications (add-ons) 
 >
 > **Home Assistant 2026.8 through 2026.10:** Sentinel is not in the default HACS catalog. Use the HACS button below to add the custom repository.
 >
-> **Home Assistant 2026.7 or older:** use Sentinel **0.7.4**. Sentinel 0.8.0 requires Home Assistant 2026.8.0 or newer.
+> **Home Assistant 2026.7 or older:** use Sentinel **0.7.4**. Sentinel 1.0.0 requires Home Assistant 2026.8.0 or newer.
 
 <!-- ha-marketplace:exclude-start -->
 ### Home Assistant 2026.11+
@@ -117,6 +118,8 @@ Sentinel works out of the box — configure only what you need to adjust.
 | Expose detailed names and error messages | No | Opt in to names and raw errors provided by Home Assistant; read the privacy warning before enabling |
 | Grace period (seconds) | 30s | How long an integration must stay failed before being reported (0 = immediate) |
 | Excluded integrations | None | Integrations to exclude from monitoring (dropdown, your install) |
+| Ignored device sources | None | Device sources to exclude; does not exclude the integration itself |
+| Ignored devices | None | Specific devices to exclude |
 | Report stopped applications as warning | No | When enabled, stopped applications are reported as warnings |
 | Application poll interval (seconds) | 60s | How often Sentinel queries the Supervisor (30–300s) |
 
@@ -131,9 +134,9 @@ Sentinel works out of the box — configure only what you need to adjust.
 
 **Applications** — all installed applications on HA OS, queried directly from the Supervisor API
 
-### Applications provider (HA OS only)
+### Apps provider (Home Assistant OS or Supervised)
 
-> The Applications provider is only active on HA OS / Supervised installations. On other installation types it is silently skipped.
+> The Apps provider is only active on Home Assistant OS or Supervised installations. On other installation types it is silently skipped.
 
 **Application states:**
 
@@ -164,12 +167,18 @@ One `binary_sensor.sentinel_*` per monitored item:
 | `domain` | Integration domain, device source, or `hassio` for applications |
 | `state` | Raw state (e.g. `setup_error`, `unavailable`, `error`) |
 | `severity` | `ok`, `warning` or `error` |
-| `reason` | Error message if available |
 | `since` | ISO timestamp of last state change |
 | `failure_count` | Number of times this item has failed |
 | `can_reload` | Whether reload is supported (integrations + applications) |
 | `device_url` | Direct link to the HA device page (devices only) |
 | `slug` | Application slug (apps only) |
+
+The `reason` attribute and raw `unavailable_entities` list are included only
+when **Expose detailed names and error messages** is enabled. With details
+disabled, raw reasons are omitted from binary-sensor attributes and set to
+`null` in event and global problem-sensor payloads. Operational metadata such
+as provider, source, and device links remains available. Automatically generated
+entity IDs may change to neutral IDs on upgrade; custom IDs and names are kept.
 
 ### Sensor
 
@@ -177,8 +186,9 @@ One `binary_sensor.sentinel_*` per monitored item:
 
   Its `problems` attribute contains as many problem details as fit within a Recorder-safe
   serialized size budget. `problems_total` always contains the complete count, while
-  `problems_truncated` indicates that some details could not be included. An oversized
-  `reason` is shortened and marked with `reason_truncated: true`.
+  `problems_truncated` indicates that some details could not be included. With detailed
+  information enabled, an oversized `reason` is shortened and marked with
+  `reason_truncated: true`. With the default privacy setting, reasons are `null`.
 
 ---
 
@@ -204,19 +214,26 @@ data:
   item_id: "abc123..."
   provider: "integrations"        # "integrations", "devices", or "apps" (applications)
   item_type: "integration"        # "integration", "device", or "addon" (application)
-  name: "Netatmo"
+  name: "netatmo"                  # Neutral by default; full title with privacy opt-in
   domain: "netatmo"
   source: "NETATMO"
   healthy: false
   state: "setup_error"
   severity: "error"
-  reason: "Token expired"
+  reason: null                      # Raw Home Assistant error with privacy opt-in only
   failure_count: 3
   since: "2026-05-06T11:00:00+00:00"
 ```
 
 `since` is serialized as an ISO 8601 timestamp. Sentinel creates timestamps as
 timezone-aware UTC values.
+
+By default, `name` is neutral (`integration domain`, `Device <id>`, or app slug)
+and `reason` is `null`. Enabling the **Expose detailed names and error messages**
+option restores Home Assistant-provided config-entry titles and raw error text
+in entity names/attributes, events, and the global problem sensor. This changes
+the public event values but not their field names or types. See the prominent
+privacy warning at the top of this README before opting in.
 
 ### Example automation: notify on problem
 
@@ -382,7 +399,8 @@ automation:
 
 ### `sentinel.reload_item`
 
-Reload a broken integration or restart a crashed application (add-on).
+Reload a broken integration or restart an application (add-on). This action is
+**restricted to Home Assistant administrators**.
 
 ```yaml
 action: sentinel.reload_item
@@ -488,3 +506,5 @@ Sentinel cannot recognize must also be removed to avoid loading two versions.
 ## License
 
 MIT - (c) 2026 GuiPoM
+
+See [CHANGELOG.md](CHANGELOG.md) for version history and upgrade notes.
