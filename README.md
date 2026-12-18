@@ -396,7 +396,7 @@ action: sentinel.check
 
 ### `sentinel.purge`
 
-Remove all Sentinel entities from the registry. Restart HA after calling this to recreate them cleanly.
+Remove all Sentinel entities from the registry and unload their platforms. To recreate them, manually reload the Sentinel integration; a full Home Assistant restart is not required. This action is restricted to Home Assistant administrators.
 
 ```yaml
 action: sentinel.purge

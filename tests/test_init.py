@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock, patch
 from pathlib import Path
-from types import SimpleNamespace
 
 from custom_components.sentinel.const import (
     CONF_FIRE_EVENTS,
@@ -128,17 +127,47 @@ async def test_service_purge_exists(
     assert hass.services.has_service(DOMAIN, "purge")
 
 
-@pytest.mark.parametrize("is_admin", [False, True])
-async def test_purge_service_checks_admin_permissions(
+async def test_purge_service_rejects_non_admin(
     hass: HomeAssistant,
     sentinel_config_entry: MockConfigEntry,
-    is_admin: bool,
 ) -> None:
-    """Only administrators may remove Sentinel entities from the registry."""
+    """A regular user cannot purge Sentinel entities."""
+    await setup_sentinel(hass, sentinel_config_entry)
+    with (
+        patch.object(
+            hass.auth,
+            "async_get_user",
+            new=AsyncMock(return_value=MagicMock(is_admin=False)),
+        ),
+        patch.object(
+            hass.config_entries,
+            "async_unload_platforms",
+            new=AsyncMock(return_value=True),
+        ) as unload_platforms,
+        patch("custom_components.sentinel.er.async_get") as get_registry,
+    ):
+        with pytest.raises(Unauthorized):
+            await hass.services.async_call(
+                DOMAIN,
+                "purge",
+                blocking=True,
+                context=Context(user_id="test-user"),
+            )
+        unload_platforms.assert_not_awaited()
+        get_registry.assert_not_called()
+
+    await hass.config_entries.async_unload(sentinel_config_entry.entry_id)
+
+
+async def test_purge_service_unloads_platforms_for_admin(
+    hass: HomeAssistant,
+    sentinel_config_entry: MockConfigEntry,
+) -> None:
+    """An admin purge unloads platforms before removing registry entities."""
     await setup_sentinel(hass, sentinel_config_entry)
     registry = MagicMock()
     registry.entities = {
-        "sensor.sentinel_problems": SimpleNamespace(
+        "sensor.sentinel_problems": MagicMock(
             entity_id="sensor.sentinel_problems", platform=DOMAIN
         )
     }
@@ -146,37 +175,25 @@ async def test_purge_service_checks_admin_permissions(
         patch.object(
             hass.auth,
             "async_get_user",
-            new=AsyncMock(return_value=MagicMock(is_admin=is_admin)),
+            new=AsyncMock(return_value=MagicMock(is_admin=True)),
         ),
-        patch("custom_components.sentinel.er.async_get", return_value=registry),
         patch.object(
             hass.config_entries,
             "async_unload_platforms",
             new=AsyncMock(return_value=True),
         ) as unload_platforms,
+        patch("custom_components.sentinel.er.async_get", return_value=registry),
     ):
-        if is_admin:
-            await hass.services.async_call(
-                DOMAIN,
-                "purge",
-                blocking=True,
-                context=Context(user_id="test-user"),
-            )
-            unload_platforms.assert_awaited_once_with(
-                sentinel_config_entry, ["binary_sensor", "sensor"]
-            )
-            registry.async_remove.assert_called_once_with("sensor.sentinel_problems")
-        else:
-            with pytest.raises(Unauthorized):
-                await hass.services.async_call(
-                    DOMAIN,
-                    "purge",
-                    blocking=True,
-                    context=Context(user_id="test-user"),
-                )
-            unload_platforms.assert_not_awaited()
-            registry.async_remove.assert_not_called()
-
+        await hass.services.async_call(
+            DOMAIN,
+            "purge",
+            blocking=True,
+            context=Context(user_id="test-admin"),
+        )
+    unload_platforms.assert_awaited_once_with(
+        sentinel_config_entry, ["binary_sensor", "sensor"]
+    )
+    registry.async_remove.assert_called_once_with("sensor.sentinel_problems")
     await hass.config_entries.async_unload(sentinel_config_entry.entry_id)
 
 
@@ -260,15 +277,15 @@ def test_services_yaml_uses_registered_reload_item_name() -> None:
     assert "\nreload:\n" not in services
 
 
-def test_purge_service_description_requires_home_assistant_restart() -> None:
-    """The service documentation must not promise an automatic reload."""
+def test_purge_service_description_documents_manual_integration_reload() -> None:
+    """The service documentation says how to recreate purged entities."""
     services = (
         Path(__file__).parents[1] / "custom_components" / "sentinel" / "services.yaml"
     ).read_text(encoding="utf-8")
 
     purge_description = services.split("purge:", maxsplit=1)[1]
-    assert "Restart Home Assistant to recreate them" in purge_description
-    assert "does not reload the integration" in purge_description
+    assert "manually reload the Sentinel integration to recreate them" in purge_description
+    assert "Restart Home Assistant" not in purge_description
 
 
 async def test_unload_removes_services(

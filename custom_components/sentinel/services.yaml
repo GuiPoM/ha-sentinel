@@ -29,5 +29,5 @@ check:
 
 purge:
   name: Purge all Sentinel entities
-  description: Remove all Sentinel entities from the registry and unload their platforms. Restart Home Assistant to recreate them; this action does not reload the integration.
+  description: Remove all Sentinel entities from the registry and unload their platforms. To recreate them, manually reload the Sentinel integration. This service does not restart Home Assistant or reload the integration automatically.
   fields: {}
