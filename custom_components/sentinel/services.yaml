@@ -28,6 +28,6 @@ check:
   fields: {}
 
 purge:
-  name: Purge
-  description: Remove ALL Sentinel entities from the registry and reload. Use this to clean up stale or renamed entities.
+  name: Purge all Sentinel entities
+  description: Remove all Sentinel entities from the registry and unload their platforms. Restart Home Assistant to recreate them; this action does not reload the integration.
   fields: {}
