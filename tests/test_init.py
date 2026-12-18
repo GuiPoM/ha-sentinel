@@ -284,7 +284,7 @@ def test_purge_service_description_documents_manual_integration_reload() -> None
     ).read_text(encoding="utf-8")
 
     purge_description = services.split("purge:", maxsplit=1)[1]
-    assert "manually reload the Sentinel integration to recreate them" in purge_description
+    assert "To recreate them, manually reload the Sentinel integration" in purge_description
     assert "Restart Home Assistant" not in purge_description
 
 
