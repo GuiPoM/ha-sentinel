@@ -67,7 +67,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         coordinator.async_recheck()
 
     async def handle_purge(call: ServiceCall) -> None:
-        """Remove ALL Sentinel entities from the registry — no reload."""
+        """Purge Sentinel entities; the entry must be reloaded to recreate them."""
         registry = er.async_get(hass)
 
         # Collect all entities created by this integration
@@ -86,7 +86,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 registry.async_remove(eid)
                 _LOGGER.info("Sentinel purge: removed %s", eid)
 
-        _LOGGER.info("Sentinel purge: %d entities removed — restart HA", len(to_remove))
+        _LOGGER.info(
+            "Sentinel purge: %d entities removed — reload the Sentinel integration to recreate them",
+            len(to_remove),
+        )
 
     async_register_admin_service(
         hass,
@@ -101,8 +104,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.services.async_register(
         DOMAIN, SERVICE_CHECK, handle_check, schema=SERVICE_CHECK_SCHEMA
     )
-    hass.services.async_register(
-        DOMAIN, SERVICE_PURGE, handle_purge, schema=SERVICE_PURGE_SCHEMA
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        SERVICE_PURGE,
+        handle_purge,
+        schema=SERVICE_PURGE_SCHEMA,
     )
 
     # Re-apply config when options are updated
