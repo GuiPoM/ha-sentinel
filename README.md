@@ -14,8 +14,8 @@ Sentinel watches integrations and physical devices in real time without polling.
 
 | Without Sentinel | With Sentinel |
 |---|---|
-| You notice Netatmo stopped reporting — an hour ago | Push notification the moment it fails |
-| You check 40 Lovelace cards to find the broken one | One card showing exactly what's down |
+| You notice Netatmo stopped reporting — an hour ago | An automation can notify you when Sentinel detects the problem |
+| You check 40 dashboard cards to find the broken one | Sentinel's bundled cards show monitored problems at a glance |
 | You wonder if the Z-Wave lock is really unavailable | Sentinel tells you — and since when |
 | Mosquitto crashed silently and MQTT is down | Sentinel alerts you immediately |
 
@@ -44,9 +44,9 @@ Sentinel watches integrations and physical devices in real time without polling.
 >
 > On upgrade with details disabled, existing automatically generated entity IDs are replaced with neutral identifiers. Update automations that reference those IDs. User-customized names and IDs are preserved: review them yourself if they contain personal information. Previously recorded history and events are not erased by disabling this option.
 
-> ## ✅ Sentinel 1.0.0 — stable
+> ## ✅ Sentinel 1.0 — stable
 >
-> Sentinel 1.0.0 is the first stable 1.x release and Sentinel's first stable
+> Sentinel 1.0 is the first stable 1.x release and Sentinel's first stable
 > release for the Home Assistant Marketplace. Sentinel 0.8.0 and newer require
 > **Home Assistant 2026.8.0 or newer**.
 >
@@ -100,7 +100,7 @@ Sentinel works out of the box — configure only what you need to adjust.
 
 **Devices** — added individually via the **+** button on the Sentinel integration page (opt-in)
 
-**Applications** — all installed applications on HA OS, queried directly from the Supervisor API
+**Apps** — installed Supervisor apps on Home Assistant OS or Supervised, queried at the configured polling interval
 
 ### Apps provider (Home Assistant OS or Supervised)
 
@@ -383,7 +383,7 @@ Reset the failure counter for an item.
 ```yaml
 action: sentinel.reset_failure_count
 data:
-  item_id: "<config_entry_id>"
+  item_id: "<config_entry_id, device_id, or app_slug>"
 ```
 
 ### `sentinel.check`
@@ -474,5 +474,3 @@ Sentinel cannot recognize must also be removed to avoid loading two versions.
 ## License
 
 MIT - (c) 2026 GuiPoM
-
-See [CHANGELOG.md](CHANGELOG.md) for version history and upgrade notes.

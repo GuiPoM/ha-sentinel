@@ -1,10 +1,10 @@
 reload_item:
-  name: Reload integration
-  description: Reload a monitored integration by its config entry ID.
+  name: Reload monitored item
+  description: Reload a monitored integration or restart an app by its item ID. This action is admin-only.
   fields:
     item_id:
       name: Item ID
-      description: The config entry ID of the integration to reload.
+      description: The config entry ID of the integration or app slug to reload.
       required: true
       example: "abc123def456"
       selector:
@@ -12,11 +12,11 @@ reload_item:
 
 reset_failure_count:
   name: Reset failure count
-  description: Reset the failure counter for a monitored integration.
+  description: Reset the failure counter for a monitored integration, device, or app.
   fields:
     item_id:
       name: Item ID
-      description: The config entry ID of the integration to reset.
+      description: The item ID (config entry ID, device ID, or app slug) to reset.
       required: true
       example: "abc123def456"
       selector:
@@ -29,5 +29,5 @@ check:
 
 purge:
   name: Purge all Sentinel entities
-  description: Remove all Sentinel entities from the registry and unload their platforms. To recreate them, manually reload the Sentinel integration. This service does not restart Home Assistant or reload the integration automatically.
+  description: Remove all Sentinel entities from the registry and unload their platforms. This action is admin-only. To recreate the entities, manually reload the Sentinel integration; no Home Assistant restart is needed.
   fields: {}
